@@ -102,3 +102,7 @@ The most important leadership question is therefore not simply whether artificia
 It is what decisions we can make today to maximize its benefits, reduce its risks, and create the conditions for responsible innovation tomorrow.
 
 The future of AI is not something we simply inherit. It is something we have a responsibility to help shape.
+
+---
+
+*Enjoyed this? [Subscribe](/subscribe) to get new articles in your inbox.*
