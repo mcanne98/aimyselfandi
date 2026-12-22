@@ -139,3 +139,21 @@ log that got shared), rotate it immediately.
 - `wrangler secret put` requires the worker to actually be *deployed*
   afterward for code changes to take effect; setting a secret alone doesn't
   redeploy code.
+- **Never run bare `npx wrangler deploy` in `newsletter-worker/`.** `npx`
+  ignores the local `package.json` version range when `node_modules` isn't
+  installed and fetches whatever's tagged `latest` on npm instead. In
+  October 2026 that silently resolved to wrangler 4.55.0/4.56.0, which has a
+  known bug where `wrangler deploy` auto-delegates to
+  `opennextjs-cloudflare` and deploys an unrelated Next.js polyfill bundle in
+  place of the real worker — with no error, so the cron kept "succeeding"
+  while silently running the wrong code (the newsletter went dark for
+  weeks before this was caught). `newsletter-worker/package.json` now pins
+  an exact, known-good `wrangler` version (no `^`/`~`). Always run
+  `npm install && npm run deploy` from inside `newsletter-worker/` — never
+  a bare `npx wrangler` command — so the pinned version is actually used.
+- If the newsletter ever goes quiet again, check `newsletter_sent` /
+  `send_log` in D1 first (via the Cloudflare MCP's `d1_studio`) to see the
+  last successful send, then check the worker's live deployed content
+  (`GET /accounts/{account}/workers/scripts/aimyselfandi-newsletter/content/v2`)
+  actually matches `newsletter-worker/src/index.ts` — don't assume a
+  "successful" `wrangler deploy` output means the right code shipped.
